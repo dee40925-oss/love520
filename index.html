@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>送给你迟到的520礼物</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0b091a;
+            overflow: hidden;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            height: 100vh;
+            user-select: none;
+        }
+
+        /* 计数器样式 */
+        #counter {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff4d79;
+            font-size: 20px;
+            font-weight: bold;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 15px rgba(2ff, 7d, 121, 0.2);
+            transition: all 0.5s ease;
+        }
+
+        /* 爱心流星样式 */
+        .heart-meteor {
+            position: absolute;
+            color: #ff4d79;
+            font-size: 24px;
+            cursor: pointer;
+            pointer-events: auto;
+            transform: rotate(-15deg);
+            animation: fall linear infinite;
+            filter: drop-shadow(0 0 8px #ff4d79);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .heart-meteor:hover {
+            transform: scale(1.4) rotate(-15deg);
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(-15deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) translateX(-100px) rotate(-15deg);
+                opacity: 0;
+            }
+        }
+
+        /* 背景情话闪现 */
+        .floating-text {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 18px;
+            white-space: nowrap;
+            pointer-events: none;
+            animation: fadeInOut 6s linear infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            20%, 80% { opacity: 1; }
+        }
+
+        /* 遮罩背景 */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+
+        /* 最终表白弹窗 */
+        #confession-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            width: 90%;
+            max-width: 450px;
+            background: linear-gradient(135deg, #fff5f7 0%, #fff 100%);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(255, 77, 121, 0.4);
+            z-index: 101;
+            opacity: 0;
+            pointer-events: none;
+            text-align: center;
+            transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #confession-card.show, #overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #confession-card.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .card-title {
+            color: #ff4d79;
+            font-size: 26px;
+            margin-bottom: 20px;
+        }
+
+        .card-content {
+            color: #555;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .card-footer {
+            color: #ff4d79;
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部计数器 -->
+    <div id="counter">💖 已收集爱心: <span id="count">0</span> / 10</div>
+
+    <!-- 遮罩与弹窗 -->
+    <div id="overlay"></div>
+    <div id="confession-card">
+        <h2 class="card-title">✨ 收集完成的秘密 ✨</h2>
+        <div class="card-content">
+            <!-- 即使我做了很多错事，伤害了你，你对我也没有从前那般信任了，但我会改变我会用接下来的时间证明，我爱你。 -->
+            <p>亲爱的南瓜：</p>
+            <p style="margin-top: 10px;">听说对着流星许愿很灵，那我把这10颗落下的爱心，都变成对你的喜欢。</p>
+            <p style="margin-top: 10px;">从遇到你的那天起，我的世界就多了一份甜。希望未来的每一个520，每一个春夏秋冬，我都能陪在你身边。💖</p>
+        </div>
+        <div class="card-footer">—— Dee</div>
+    </div>
+
+    <script>
+        let heartCount = 0;
+        const targetCount = 10;
+        const body = document.body;
+        const countDisplay = document.getElementById('count');
+        const counterDiv = document.getElementById('counter');
+        const overlay = document.getElementById('overlay');
+        const card = document.getElementById('confession-card');
+
+        // 情话池（在背景随机显示）
+        const loveTexts = [
+            "山河远阔，人间烟火，无一是你，无一不是你。",
+            "你是我日复一日的梦想。",
+            "众生皆苦，唯你独甜。",
+            "遇见你，是我最幸运的事。",
+            "把满天星星摘给你。",
+            "我喜欢你，认真且怂，从一而终。"
+        ];
+
+        // 1. 定时生成爱心流星
+        let meteorInterval = setInterval(createHeartMeteor, 400);
+        // 定时生成背景情话
+        let textInterval = setInterval(createFloatingText, 2000);
+
+        function createHeartMeteor() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-meteor');
+            heart.innerHTML = '❤️';
+            
+            // 随机大小
+            const size = Math.random() * 15 + 15; // 15px 到 30px
+            heart.style.fontSize = `${size}px`;
+            
+            // 随机初始横坐标（稍微偏右，因为向左下方滑落）
+            heart.style.left = `${Math.random() * 120 - 10}%`;
+            
+            // 随机下落时间
+            const duration = Math.random() * 3 + 3; // 3s 到 6s
+            heart.style.animationDuration = `${duration}s`;
+
+            // 点击爱心事件
+            heart.addEventListener('click', (e) => {
+                e.stopPropagation();
+                heartCount++;
+                countDisplay.innerText = heartCount;
+                
+                // 播放一个微小的消失特效
+                heart.style.transform = 'scale(0)';
+                heart.style.opacity = '0';
+                
+                // 创建点击时蹦出的小爱心
+                createBurst(e.clientX, e.clientY);
+
+                if (heartCount >= targetCount) {
+                    endGame();
+                }
+                
+                setTimeout(() => heart.remove(), 200);
+            });
+
+            body.appendChild(heart);
+
+            // 动画结束后自动移除
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+
+        // 2. 生成背景情话
+        function createFloatingText() {
+            const text = document.createElement('div');
+            text.classList.add('floating-text');
+            text.innerText = loveTexts[Math.floor
