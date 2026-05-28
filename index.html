@@ -239,4 +239,53 @@
         function createFloatingText() {
             const text = document.createElement('div');
             text.classList.add('floating-text');
-            text.innerText = loveTexts[Math.floor
+            text.innerText = loveTexts[Math.floor(Math.random() * loveTexts.length)];
+            text.style.top = `${Math.random() * 80 + 10}%`;
+            text.style.left = `${Math.random() * 60 + 5}%`;
+            body.appendChild(text);
+            
+            setTimeout(() => text.remove(), 6000);
+        }
+
+        // 3. 点击爱心时的爆裂小星星效果
+        function createBurst(x, y) {
+            for(let i=0; i<5; i++) {
+                const p = document.createElement('div');
+                p.style.position = 'fixed';
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                p.style.color = '#ff4d79';
+                p.style.innerHTML = '✨';
+                p.style.pointerEvents = 'none';
+                p.style.transition = 'all 0.5s ease-out';
+                body.appendChild(p);
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 50 + 20;
+                
+                setTimeout(() => {
+                    p.style.transform = `translate(${Math.cos(angle)*velocity}px, ${Math.sin(angle)*velocity}px) scale(0)`;
+                    p.style.opacity = '0';
+                }, 10);
+                
+                setTimeout(() => p.remove(), 500);
+            }
+        }
+
+        // 4. 收集满10个，触发大结局
+        function endGame() {
+            clearInterval(meteorInterval);
+            clearInterval(textInterval);
+            
+            // 清理屏幕上剩余的爱心
+            const remainingHearts = document.querySelectorAll('.heart-meteor');
+            remainingHearts.forEach(h => h.remove());
+
+            // 隐藏计数器，显示弹窗
+            counterDiv.style.opacity = '0';
+            overlay.classList.add('show');
+            card.classList.add('show');
+        }
+    </script>
+</body>
+</html>
